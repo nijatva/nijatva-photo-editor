@@ -177,4 +177,23 @@
     <string name="auto_hint">ऑटो इस फ़ोटो का हिस्टोग्राम पढ़ता है: एक्सपोज़र, कॉन्ट्रास्ट, हाइलाइट/शैडो रिकवरी और वाइट बैलेंस। अनडू से वापस आ जाएगा।</string>
     <string name="perspective">परस्पेक्टिव</string>
     <string name="perspective_hint">चारों कोनों को इमारत के सीधे किनारों पर खींचें, फिर परस्पेक्टिव बंद कर दें।</string>
+    <string name="filter_cyan">सियान</string>
+    <string name="filter_amber">अंबर</string>
+    <string name="filter_moss">मॉस</string>
+    <string name="filter_rose">रोज़</string>
+    <string name="filter_steel">स्टील</string>
+    <string name="filter_neon">नियॉन</string>
+    <string name="filter_pastel">पेस्टल</string>
+    <string name="filter_cinema">सिनेमा</string>
+    <string name="filter_bwarm">वार्म ब्लैक एंड व्हाइट</string>
+    <string name="filter_bcool">कूल ब्लैक एंड व्हाइट</string>
+    <string name="filter_lumen">ल्यूमेन</string>
+    <string name="filter_dusk">डस्क</string>
+    <string name="filter_strength">तीव्रता</string>
+    <string name="tab_fx">इफ़ेक्ट</string>
+    <string name="duotone">डुओटोन</string>
+    <string name="duotone_strength">डुओटोन तीव्रता</string>
+    <string name="splash">कलर स्प्लैश</string>
+    <string name="splash_hue">यह रंग रखें</string>
+    <string name="splash_tolerance">सीमा</string>
 </resources>

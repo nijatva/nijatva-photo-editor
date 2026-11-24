@@ -177,4 +177,23 @@
     <string name="auto_hint">Auto reads the histogram of this photo: exposure, contrast, highlight/shadow recovery and white balance. Undo brings you back.</string>
     <string name="perspective">Perspective</string>
     <string name="perspective_hint">Drag the four corners onto the straight edges of the building, then turn Perspective off.</string>
+    <string name="filter_cyan">Cyan</string>
+    <string name="filter_amber">Amber</string>
+    <string name="filter_moss">Moss</string>
+    <string name="filter_rose">Rose</string>
+    <string name="filter_steel">Steel</string>
+    <string name="filter_neon">Neon</string>
+    <string name="filter_pastel">Pastel</string>
+    <string name="filter_cinema">Cinema</string>
+    <string name="filter_bwarm">Warm B&amp;W</string>
+    <string name="filter_bcool">Cool B&amp;W</string>
+    <string name="filter_lumen">Lumen</string>
+    <string name="filter_dusk">Dusk</string>
+    <string name="filter_strength">Strength</string>
+    <string name="tab_fx">Fx</string>
+    <string name="duotone">Duotone</string>
+    <string name="duotone_strength">Duotone strength</string>
+    <string name="splash">Colour splash</string>
+    <string name="splash_hue">Keep hue</string>
+    <string name="splash_tolerance">Tolerance</string>
 </resources>

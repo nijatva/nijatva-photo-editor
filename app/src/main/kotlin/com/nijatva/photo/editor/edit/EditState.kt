@@ -181,6 +181,14 @@ data class EditState(
     val curveB: List<Float> = DEFAULT_CURVE,
     val hsl: List<HslShift> = List(HSL_CENTERS.size) { HslShift() },
     val filter: FilterPreset = FilterPreset.NONE,
+    val filterStrength: Float = 1f,
+    val duotone: Boolean = false,
+    val duotoneDark: Int = 0xFF10203A.toInt(),
+    val duotoneLight: Int = 0xFFF2C879.toInt(),
+    val duotoneStrength: Float = 0.7f,
+    val splash: Boolean = false,
+    val splashHue: Float = 25f,
+    val splashTolerance: Float = 40f,
     val layers: List<Layer> = emptyList(),
     val localAdjusts: List<LocalAdjustLayer> = emptyList()
 ) {
@@ -199,12 +207,13 @@ data class EditState(
             curveR != DEFAULT_CURVE || curveG != DEFAULT_CURVE || curveB != DEFAULT_CURVE ||
             hsl.any { !it.isNeutral } ||
             highlights != 0f || shadows != 0f || vibrance != 0f ||
-            clarity != 0f || sharpen != 0f || grain != 0f || vignette != 0f
+            clarity != 0f || sharpen != 0f || grain != 0f || vignette != 0f ||
+            duotone || splash
 
     /** Linear part of the grade, applied with a ColorMatrix (fast path). */
     fun colorMatrix(): ColorMatrix {
         val out = ColorMatrix()
-        filter.matrix()?.let { out.postConcat(it) }
+        filter.matrix()?.let { out.postConcat(lerpMatrix(ColorMatrix(), it, filterStrength)) }
 
         val e = 1f + exposure * 0.9f
         out.postConcat(
@@ -255,8 +264,21 @@ data class EditState(
     }
 }
 
+/** Element-wise blend between two colour matrices; used for filter strength. */
+fun lerpMatrix(from: ColorMatrix, to: ColorMatrix, t: Float): ColorMatrix {
+    val a = FloatArray(20)
+    val b = FloatArray(20)
+    from.getArray(a)
+    to.getArray(b)
+    val k = t.coerceIn(0f, 1f)
+    val out = FloatArray(20)
+    for (i in 0 until 20) out[i] = a[i] + (b[i] - a[i]) * k
+    return ColorMatrix(out)
+}
+
 enum class FilterPreset {
-    NONE, MONO, NOIR, WARM, COOL, VIVID, FADE, SEPIA, CHROME, VINTAGE, MATTE, SUNSET, FOREST;
+    NONE, MONO, NOIR, WARM, COOL, VIVID, FADE, SEPIA, CHROME, VINTAGE, MATTE, SUNSET, FOREST,
+    CYAN, AMBER, MOSS, ROSE, STEEL, NEON, PASTEL, CINEMA, B_WARM, B_COOL, LUMEN, DUSK;
 
     fun matrix(): ColorMatrix? = when (this) {
         NONE -> null
@@ -394,6 +416,175 @@ enum class FilterPreset {
             )
             val sat = ColorMatrix()
             sat.setSaturation(1.1f)
+            m.postConcat(sat)
+            m
+        }
+        CYAN -> {
+            val m = ColorMatrix(
+                floatArrayOf(
+                    0.9f, 0f, 0f, 0f, -8f,
+                    0f, 1.06f, 0f, 0f, 4f,
+                    0f, 0f, 1.2f, 0f, 16f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            val sat = ColorMatrix()
+            sat.setSaturation(1.08f)
+            m.postConcat(sat)
+            m
+        }
+        AMBER -> {
+            val m = ColorMatrix(
+                floatArrayOf(
+                    1.18f, 0f, 0f, 0f, 18f,
+                    0f, 1.05f, 0f, 0f, 6f,
+                    0f, 0f, 0.88f, 0f, -14f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            m
+        }
+        MOSS -> {
+            val m = ColorMatrix(
+                floatArrayOf(
+                    0.94f, 0f, 0f, 0f, -6f,
+                    0f, 1.1f, 0f, 0f, 2f,
+                    0f, 0f, 0.9f, 0f, -8f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            val sat = ColorMatrix()
+            sat.setSaturation(0.92f)
+            m.postConcat(sat)
+            m
+        }
+        ROSE -> {
+            val m = ColorMatrix(
+                floatArrayOf(
+                    1.14f, 0f, 0f, 0f, 14f,
+                    0f, 1.0f, 0f, 0f, 2f,
+                    0f, 0f, 1.04f, 0f, 8f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            val sat = ColorMatrix()
+            sat.setSaturation(1.1f)
+            m.postConcat(sat)
+            m
+        }
+        STEEL -> {
+            val m = ColorMatrix(
+                floatArrayOf(
+                    0.95f, 0f, 0f, 0f, -4f,
+                    0f, 0.98f, 0f, 0f, -2f,
+                    0f, 0f, 1.08f, 0f, 6f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            val sat = ColorMatrix()
+            sat.setSaturation(0.72f)
+            m.postConcat(sat)
+            m
+        }
+        NEON -> {
+            val m = ColorMatrix()
+            m.setSaturation(1.65f)
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        1.15f, 0f, 0f, 0f, -12f,
+                        0f, 1.15f, 0f, 0f, -12f,
+                        0f, 0f, 1.15f, 0f, -12f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+            m
+        }
+        PASTEL -> {
+            val m = ColorMatrix(
+                floatArrayOf(
+                    0.86f, 0f, 0f, 0f, 30f,
+                    0f, 0.86f, 0f, 0f, 28f,
+                    0f, 0f, 0.88f, 0f, 30f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            val sat = ColorMatrix()
+            sat.setSaturation(0.78f)
+            m.postConcat(sat)
+            m
+        }
+        CINEMA -> {
+            val m = ColorMatrix(
+                floatArrayOf(
+                    1.06f, 0f, 0f, 0f, -6f,
+                    0f, 1.02f, 0f, 0f, -4f,
+                    0f, 0f, 1.14f, 0f, 6f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            val sat = ColorMatrix()
+            sat.setSaturation(0.88f)
+            m.postConcat(sat)
+            m
+        }
+        B_WARM -> {
+            val m = ColorMatrix()
+            m.setSaturation(0f)
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        1.1f, 0f, 0f, 0f, 12f,
+                        0f, 1.04f, 0f, 0f, 4f,
+                        0f, 0f, 0.92f, 0f, -8f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+            m
+        }
+        B_COOL -> {
+            val m = ColorMatrix()
+            m.setSaturation(0f)
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        0.92f, 0f, 0f, 0f, -6f,
+                        0f, 1.0f, 0f, 0f, 0f,
+                        0f, 0f, 1.12f, 0f, 10f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+            m
+        }
+        LUMEN -> {
+            val m = ColorMatrix()
+            m.setSaturation(1.2f)
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        1.1f, 0f, 0f, 0f, 6f,
+                        0f, 1.1f, 0f, 0f, 6f,
+                        0f, 0f, 1.06f, 0f, 4f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+            m
+        }
+        DUSK -> {
+            val m = ColorMatrix(
+                floatArrayOf(
+                    1.02f, 0f, 0f, 0f, -4f,
+                    0f, 0.96f, 0f, 0f, -6f,
+                    0f, 0f, 1.18f, 0f, 12f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            val sat = ColorMatrix()
+            sat.setSaturation(0.95f)
             m.postConcat(sat)
             m
         }

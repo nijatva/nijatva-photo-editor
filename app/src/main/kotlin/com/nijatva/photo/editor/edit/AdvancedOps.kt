@@ -123,6 +123,43 @@ object AdvancedOps {
                     }
                 }
 
+                if (state.duotone) {
+                    val lum = ((0.299f * r + 0.587f * g + 0.114f * b) / 255f).coerceIn(0f, 1f)
+                    val dr = ((state.duotoneDark shr 16) and 0xFF).toFloat()
+                    val dg = ((state.duotoneDark shr 8) and 0xFF).toFloat()
+                    val db = (state.duotoneDark and 0xFF).toFloat()
+                    val lr = ((state.duotoneLight shr 16) and 0xFF).toFloat()
+                    val lg = ((state.duotoneLight shr 8) and 0xFF).toFloat()
+                    val lb = (state.duotoneLight and 0xFF).toFloat()
+                    val k = state.duotoneStrength.coerceIn(0f, 1f)
+                    val nr = dr + (lr - dr) * lum
+                    val ng = dg + (lg - dg) * lum
+                    val nb = db + (lb - db) * lum
+                    r += (nr - r) * k
+                    g += (ng - g) * k
+                    b += (nb - b) * k
+                }
+
+                if (state.splash) {
+                    val rr = r.coerceIn(0f, 255f)
+                    val gg = g.coerceIn(0f, 255f)
+                    val bb = b.coerceIn(0f, 255f)
+                    val mx = maxOf(rr, maxOf(gg, bb))
+                    val mn = minOf(rr, minOf(gg, bb))
+                    if (mx - mn > 12f) {
+                        val hsv = rgbToHsv(rr, gg, bb)
+                        var d = abs(hsv[0] - state.splashHue)
+                        if (d > 180f) d = 360f - d
+                        val keep = (1f - d / state.splashTolerance.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        if (keep < 1f) {
+                            val grey = 0.299f * r + 0.587f * g + 0.114f * b
+                            r = grey + (r - grey) * keep
+                            g = grey + (g - grey) * keep
+                            b = grey + (b - grey) * keep
+                        }
+                    }
+                }
+
                 if (state.vignette != 0f) {
                     val dx = (x - w / 2f) * invDiag * 2f
                     val dy = (y - h / 2f) * invDiag * 2f
@@ -159,6 +196,24 @@ object AdvancedOps {
         var d = abs(hue - center)
         if (d > 180f) d = 360f - d
         return (1f - d / 45f).coerceIn(0f, 1f)
+    }
+
+    /** hue 0..360, saturation 0..1, value 0..1 — used by the colour-splash mask. */
+    private fun rgbToHsv(r: Float, g: Float, b: Float): FloatArray {
+        val mx = maxOf(r, maxOf(g, b))
+        val mn = minOf(r, minOf(g, b))
+        val d = mx - mn
+        var h = 0f
+        if (d > 0.0001f) {
+            h = when (mx) {
+                r -> 60f * (((g - b) / d) % 6f)
+                g -> 60f * (((b - r) / d) + 2f)
+                else -> 60f * (((r - g) / d) + 4f)
+            }
+            if (h < 0f) h += 360f
+        }
+        val sat = if (mx <= 0f) 0f else d / mx
+        return floatArrayOf(h, sat, mx / 255f)
     }
 
     private fun hsvToRgb(h: Float, s: Float, v: Float): FloatArray {

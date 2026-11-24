@@ -744,7 +744,10 @@ fun FilterPanel(
     onPick: (FilterPreset) -> Unit,
     onSaveLook: () -> Unit,
     onApplyLook: (String) -> Unit,
-    onDeleteLook: (String) -> Unit
+    onDeleteLook: (String) -> Unit,
+    onStrength: (Float) -> Unit,
+    onBegin: () -> Unit,
+    onEnd: () -> Unit
 ) {
     val presets = listOf(
         FilterPreset.NONE to stringResource(R.string.filter_none),
@@ -759,7 +762,19 @@ fun FilterPanel(
         FilterPreset.VINTAGE to stringResource(R.string.filter_vintage),
         FilterPreset.MATTE to stringResource(R.string.filter_matte),
         FilterPreset.SUNSET to stringResource(R.string.filter_sunset),
-        FilterPreset.FOREST to stringResource(R.string.filter_forest)
+        FilterPreset.FOREST to stringResource(R.string.filter_forest),
+        FilterPreset.CYAN to stringResource(R.string.filter_cyan),
+        FilterPreset.AMBER to stringResource(R.string.filter_amber),
+        FilterPreset.MOSS to stringResource(R.string.filter_moss),
+        FilterPreset.ROSE to stringResource(R.string.filter_rose),
+        FilterPreset.STEEL to stringResource(R.string.filter_steel),
+        FilterPreset.NEON to stringResource(R.string.filter_neon),
+        FilterPreset.PASTEL to stringResource(R.string.filter_pastel),
+        FilterPreset.CINEMA to stringResource(R.string.filter_cinema),
+        FilterPreset.B_WARM to stringResource(R.string.filter_bwarm),
+        FilterPreset.B_COOL to stringResource(R.string.filter_bcool),
+        FilterPreset.LUMEN to stringResource(R.string.filter_lumen),
+        FilterPreset.DUSK to stringResource(R.string.filter_dusk)
     )
     Row(
         modifier = Modifier
@@ -770,6 +785,19 @@ fun FilterPanel(
         presets.forEach { (preset, label) ->
             Chip(label, state.filter == preset) { onPick(preset) }
         }
+    }
+
+    if (state.filter != FilterPreset.NONE) {
+        Spacer(Modifier.height(6.dp))
+        ValueSlider(
+            stringResource(R.string.filter_strength),
+            state.filterStrength,
+            0f..1f,
+            { v -> onStrength(v) },
+            onBegin,
+            onEnd,
+            defaultValue = 1f
+        )
     }
 
     Spacer(Modifier.height(12.dp))
@@ -793,6 +821,100 @@ fun FilterPanel(
         if (selectedLook != null) {
             Chip(stringResource(R.string.delete_preset), false) { onDeleteLook(selectedLook) }
         }
+    }
+}
+
+
+@Composable
+fun FxPanel(
+    state: EditState,
+    onApply: (EditState) -> Unit,
+    onLive: (EditState) -> Unit,
+    onBegin: () -> Unit,
+    onEnd: () -> Unit
+) {
+    val duotones = listOf(
+        Triple("Blue / Gold", 0xFF10203A.toInt(), 0xFFF2C879.toInt()),
+        Triple("Plum / Mint", 0xFF2B1035.toInt(), 0xFF9EF0C8.toInt()),
+        Triple("Ink / Sand", 0xFF12161B.toInt(), 0xFFE8D3A9.toInt()),
+        Triple("Wine / Peach", 0xFF3A1020.toInt(), 0xFFFFC4A3.toInt()),
+        Triple("Forest / Sun", 0xFF0F2418.toInt(), 0xFFFFE08A.toInt())
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Chip(stringResource(R.string.duotone), state.duotone) {
+                onApply(state.copy(duotone = !state.duotone))
+            }
+            Chip(stringResource(R.string.splash), state.splash) {
+                onApply(state.copy(splash = !state.splash))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+
+        if (state.duotone) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                duotones.forEach { (name, dark, light) ->
+                    Chip(
+                        name,
+                        state.duotoneDark == dark && state.duotoneLight == light
+                    ) {
+                        onApply(state.copy(duotoneDark = dark, duotoneLight = light, duotone = true))
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            ValueSlider(
+                stringResource(R.string.duotone_strength),
+                state.duotoneStrength,
+                0f..1f,
+                { v -> onLive(state.copy(duotoneStrength = v)) },
+                onBegin,
+                onEnd,
+                defaultValue = 0.7f
+            )
+        }
+
+        if (state.splash) {
+            ValueSlider(
+                stringResource(R.string.splash_hue),
+                state.splashHue,
+                0f..360f,
+                { v -> onLive(state.copy(splashHue = v)) },
+                onBegin,
+                onEnd,
+                defaultValue = 25f
+            )
+            ValueSlider(
+                stringResource(R.string.splash_tolerance),
+                state.splashTolerance,
+                5f..120f,
+                { v -> onLive(state.copy(splashTolerance = v)) },
+                onBegin,
+                onEnd,
+                defaultValue = 40f
+            )
+        }
+
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Duotone maps brightness between two colours; colour splash keeps one hue and drains the rest.",
+            color = TextSecondary,
+            fontSize = 10.sp
+        )
     }
 }
 

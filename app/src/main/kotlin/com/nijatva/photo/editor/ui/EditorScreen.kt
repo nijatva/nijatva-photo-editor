@@ -100,7 +100,7 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.math.roundToInt
 
-enum class EditorTab { CROP, ADJUST, DETAIL, CURVES, HSL, LOCAL, MARKUP, FILTERS, EXPORT }
+enum class EditorTab { CROP, ADJUST, DETAIL, CURVES, HSL, FX, LOCAL, MARKUP, FILTERS, EXPORT }
 
 val BRUSH_COLORS = listOf(
     0xFFFF3B30.toInt(),
@@ -566,6 +566,7 @@ fun EditorScreen(
                 TabLabel(stringResource(R.string.tab_detail), tab == EditorTab.DETAIL) { tab = EditorTab.DETAIL }
                 TabLabel(stringResource(R.string.tab_curves), tab == EditorTab.CURVES) { tab = EditorTab.CURVES }
                 TabLabel(stringResource(R.string.tab_hsl), tab == EditorTab.HSL) { tab = EditorTab.HSL }
+                TabLabel(stringResource(R.string.tab_fx), tab == EditorTab.FX) { tab = EditorTab.FX }
                 TabLabel(stringResource(R.string.tab_local), tab == EditorTab.LOCAL) { tab = EditorTab.LOCAL }
                 TabLabel(stringResource(R.string.tab_markup), tab == EditorTab.MARKUP) { tab = EditorTab.MARKUP }
                 TabLabel(stringResource(R.string.tab_filters), tab == EditorTab.FILTERS) { tab = EditorTab.FILTERS }
@@ -668,6 +669,14 @@ fun EditorScreen(
                         onEnd = { endDrag() }
                     )
 
+                    EditorTab.FX -> FxPanel(
+                        state = state,
+                        onApply = { history.apply(it) },
+                        onLive = { history.update(it) },
+                        onBegin = { beginDrag() },
+                        onEnd = { endDrag() }
+                    )
+
                     EditorTab.LOCAL -> LocalPanel(
                         masks = state.localAdjusts,
                         selectedId = selectedMask,
@@ -738,7 +747,10 @@ fun EditorScreen(
                         onDeleteLook = { name ->
                             looks = PresetStore.delete(context, name)
                             if (selectedLook == name) selectedLook = null
-                        }
+                        },
+                        onStrength = { v -> history.update(state.copy(filterStrength = v)) },
+                        onBegin = { beginDrag() },
+                        onEnd = { endDrag() }
                     )
 
                     EditorTab.EXPORT -> ExportPanel(
