@@ -766,6 +766,8 @@ fun EditorScreen(
                         onQuality = { quality = it },
                         onStrip = { stripExif = it },
                         onScale = { outScale = it },
+                        watermark = state.watermark,
+                        onWatermark = { history.apply(state.copy(watermark = it)) },
                         onSave = onSaveClick
                     )
                 }

@@ -8,6 +8,8 @@ data class CropRect(val l: Float = 0f, val t: Float = 0f, val r: Float = 1f, val
     val height: Float get() = (b - t).coerceAtLeast(0.02f)
 }
 
+enum class FrameStyle { NONE, WHITE, BLACK, THIN_WHITE, THIN_BLACK }
+
 enum class MarkupMode { PEN, HIGHLIGHT, PIXELATE, BLUR, BLACKOUT, TEXT, HEAL }
 
 sealed interface Layer {
@@ -26,6 +28,7 @@ data class StrokeLayer(
 data class TextLayer(
     override val id: Long,
     val text: String,
+    val outline: Boolean = false,
     val x: Float,
     val y: Float,
     val size: Float,
@@ -189,6 +192,9 @@ data class EditState(
     val splash: Boolean = false,
     val splashHue: Float = 25f,
     val splashTolerance: Float = 40f,
+    val frame: FrameStyle = FrameStyle.NONE,
+    val watermark: Boolean = false,
+    val watermarkText: String = "Nijatva",
     val layers: List<Layer> = emptyList(),
     val localAdjusts: List<LocalAdjustLayer> = emptyList()
 ) {

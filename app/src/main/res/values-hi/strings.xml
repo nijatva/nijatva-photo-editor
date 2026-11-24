@@ -196,4 +196,12 @@
     <string name="splash">कलर स्प्लैश</string>
     <string name="splash_hue">यह रंग रखें</string>
     <string name="splash_tolerance">सीमा</string>
+    <string name="frame">फ़्रेम</string>
+    <string name="frame_none">कोई नहीं</string>
+    <string name="frame_white">सफ़ेद</string>
+    <string name="frame_black">काला</string>
+    <string name="frame_thin_white">पतला सफ़ेद</string>
+    <string name="frame_thin_black">पतला काला</string>
+    <string name="watermark">वॉटरमार्क</string>
+    <string name="outline">आउटलाइन</string>
 </resources>

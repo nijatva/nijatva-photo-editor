@@ -196,4 +196,12 @@
     <string name="splash">Colour splash</string>
     <string name="splash_hue">Keep hue</string>
     <string name="splash_tolerance">Tolerance</string>
+    <string name="frame">Frame</string>
+    <string name="frame_none">None</string>
+    <string name="frame_white">White</string>
+    <string name="frame_black">Black</string>
+    <string name="frame_thin_white">Thin white</string>
+    <string name="frame_thin_black">Thin black</string>
+    <string name="watermark">Watermark</string>
+    <string name="outline">Outline</string>
 </resources>

@@ -487,7 +487,14 @@ object AdvancedOps {
             color = layer.color
             textSize = (layer.size * h).coerceAtLeast(10f)
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            setShadowLayer(4f, 0f, 2f, Color.argb(140, 0, 0, 0))
+            if (layer.outline) {
+                style = Paint.Style.STROKE
+                strokeWidth = (textSize * 0.10f).coerceAtLeast(2f)
+                strokeJoin = Paint.Join.ROUND
+                color = Color.WHITE
+            } else {
+                setShadowLayer(4f, 0f, 2f, Color.argb(140, 0, 0, 0))
+            }
         }
         val lines = layer.text.split("\n")
         val lineHeight = paint.textSize * 1.2f
@@ -496,6 +503,53 @@ object AdvancedOps {
             canvas.drawText(line, layer.x * w, baseline, paint)
             baseline += lineHeight
         }
+    }
+
+    // ------------------------------------------------------------- frame
+
+    /** Paints the frame border, then the optional watermark in the bottom-right. */
+    fun finish(src: Bitmap, state: EditState): Bitmap {
+        val needsFrame = state.frame != FrameStyle.NONE
+        if (!needsFrame && !state.watermark) return src
+        val out = src.copy(Bitmap.Config.ARGB_8888, true) ?: return src
+        val canvas = Canvas(out)
+        val w = out.width.toFloat()
+        val h = out.height.toFloat()
+
+        when (state.frame) {
+            FrameStyle.WHITE, FrameStyle.BLACK -> {
+                val thickness = (minOf(w, h) * 0.045f).coerceAtLeast(6f)
+                val paint = Paint().apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = thickness
+                    color = if (state.frame == FrameStyle.WHITE) Color.WHITE else Color.BLACK
+                }
+                canvas.drawRect(thickness / 2f, thickness / 2f, w - thickness / 2f, h - thickness / 2f, paint)
+            }
+            FrameStyle.THIN_WHITE, FrameStyle.THIN_BLACK -> {
+                val thickness = (minOf(w, h) * 0.012f).coerceAtLeast(2f)
+                val paint = Paint().apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = thickness
+                    color = if (state.frame == FrameStyle.THIN_WHITE) Color.WHITE else Color.BLACK
+                }
+                canvas.drawRect(thickness / 2f, thickness / 2f, w - thickness / 2f, h - thickness / 2f, paint)
+            }
+            FrameStyle.NONE -> Unit
+        }
+
+        if (state.watermark) {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(190, 255, 255, 255)
+                textSize = (h * 0.030f).coerceAtLeast(11f)
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                setShadowLayer(3f, 0f, 1f, Color.argb(120, 0, 0, 0))
+            }
+            val pad = w * 0.035f
+            val baseline = h - pad
+            canvas.drawText(state.watermarkText, w - pad - paint.measureText(state.watermarkText), baseline, paint)
+        }
+        return out
     }
 
     // -------------------------------------------------------- local masks

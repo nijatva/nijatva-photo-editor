@@ -119,6 +119,7 @@ object Pipeline {
         if (state.layers.isNotEmpty()) {
             out = AdvancedOps.drawLayers(out, state.layers)
         }
+        out = AdvancedOps.finish(out, state)
         return out
     }
 }

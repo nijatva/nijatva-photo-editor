@@ -79,6 +79,7 @@ import com.nijatva.photo.editor.edit.CropRect
 import com.nijatva.photo.editor.edit.DEFAULT_CURVE
 import com.nijatva.photo.editor.edit.EditState
 import com.nijatva.photo.editor.edit.ExifSummary
+import com.nijatva.photo.editor.edit.FrameStyle
 import com.nijatva.photo.editor.edit.Exporter
 import com.nijatva.photo.editor.edit.FilterPreset
 import com.nijatva.photo.editor.edit.HSL_CENTERS
@@ -909,6 +910,27 @@ fun FxPanel(
             )
         }
 
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.frame), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val frames = listOf(
+                FrameStyle.NONE to stringResource(R.string.frame_none),
+                FrameStyle.WHITE to stringResource(R.string.frame_white),
+                FrameStyle.BLACK to stringResource(R.string.frame_black),
+                FrameStyle.THIN_WHITE to stringResource(R.string.frame_thin_white),
+                FrameStyle.THIN_BLACK to stringResource(R.string.frame_thin_black)
+            )
+            frames.forEach { (style, label) ->
+                Chip(label, state.frame == style) { onApply(state.copy(frame = style)) }
+            }
+        }
+
         Spacer(Modifier.height(6.dp))
         Text(
             "Duotone maps brightness between two colours; colour splash keeps one hue and drains the rest.",
@@ -932,6 +954,8 @@ fun ExportPanel(
     onQuality: (Float) -> Unit,
     onStrip: (Boolean) -> Unit,
     onScale: (Float) -> Unit,
+    watermark: Boolean,
+    onWatermark: (Boolean) -> Unit,
     onSave: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
