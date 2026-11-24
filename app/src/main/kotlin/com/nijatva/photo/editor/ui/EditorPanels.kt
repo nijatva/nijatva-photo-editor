@@ -693,6 +693,7 @@ fun MarkupPanel(
     onColor: (Int) -> Unit,
     onSize: (Float) -> Unit,
     onAddText: () -> Unit,
+    onAddSticker: (String) -> Unit,
     onClear: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -931,9 +932,74 @@ fun FxPanel(
             }
         }
 
+        Spacer(Modifier.height(10.dp))
+        ValueSlider(
+            stringResource(R.string.corners),
+            state.cornerRadius,
+            0f..0.25f,
+            { v -> onLive(state.copy(cornerRadius = v)) },
+            onBegin,
+            onEnd
+        )
+
         Spacer(Modifier.height(6.dp))
         Text(
             "Duotone maps brightness between two colours; colour splash keeps one hue and drains the rest.",
+            color = TextSecondary,
+            fontSize = 10.sp
+        )
+    }
+}
+
+
+@Composable
+fun ResizePanel(
+    state: EditState,
+    sourceWidth: Int,
+    sourceHeight: Int,
+    onApply: (EditState) -> Unit
+) {
+    val scales = listOf(1f to "100%", 0.75f to "75%", 0.5f to "50%", 0.25f to "25%")
+    val edges = listOf(0 to "Original", 1080 to "1080", 1440 to "1440", 1920 to "1920", 2560 to "2560", 3840 to "3840")
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(stringResource(R.string.resize_scale), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            scales.forEach { (value, label) ->
+                Chip(label, state.resizeScale == value) { onApply(state.copy(resizeScale = value)) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.resize_long_edge), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            edges.forEach { (value, label) ->
+                Chip(label, state.maxEdgeHint == value) { onApply(state.copy(maxEdgeHint = value)) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        val longEdge = maxOf(sourceWidth, sourceHeight)
+        var w = (sourceWidth * state.resizeScale).toInt().coerceAtLeast(1)
+        var h = (sourceHeight * state.resizeScale).toInt().coerceAtLeast(1)
+        if (state.maxEdgeHint in 1 until longEdge) {
+            val k = state.maxEdgeHint.toFloat() / longEdge
+            w = (w * k).toInt().coerceAtLeast(1)
+            h = (h * k).toInt().coerceAtLeast(1)
+        }
+        Text(
+            stringResource(R.string.output_size) + ": " + w + " × " + h + " px",
+            color = NijatvaTeal,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Resize is applied at export, so the preview keeps every pixel for editing.",
             color = TextSecondary,
             fontSize = 10.sp
         )

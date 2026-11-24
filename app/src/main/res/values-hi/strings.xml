@@ -204,4 +204,10 @@
     <string name="frame_thin_black">पतला काला</string>
     <string name="watermark">वॉटरमार्क</string>
     <string name="outline">आउटलाइन</string>
+    <string name="tab_resize">रीसाइज़</string>
+    <string name="resize_scale">स्केल</string>
+    <string name="resize_long_edge">लंबा किनारा</string>
+    <string name="output_size">आउटपुट</string>
+    <string name="stickers">स्टिकर</string>
+    <string name="corners">कोने</string>
 </resources>

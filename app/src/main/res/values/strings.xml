@@ -204,4 +204,10 @@
     <string name="frame_thin_black">Thin black</string>
     <string name="watermark">Watermark</string>
     <string name="outline">Outline</string>
+    <string name="tab_resize">Resize</string>
+    <string name="resize_scale">Scale</string>
+    <string name="resize_long_edge">Long edge</string>
+    <string name="output_size">Output</string>
+    <string name="stickers">Stickers</string>
+    <string name="corners">Corners</string>
 </resources>

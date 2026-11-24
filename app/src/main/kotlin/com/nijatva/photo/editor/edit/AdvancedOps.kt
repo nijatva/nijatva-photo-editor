@@ -510,7 +510,8 @@ object AdvancedOps {
     /** Paints the frame border, then the optional watermark in the bottom-right. */
     fun finish(src: Bitmap, state: EditState): Bitmap {
         val needsFrame = state.frame != FrameStyle.NONE
-        if (!needsFrame && !state.watermark) return src
+        val needsCorners = state.cornerRadius > 0.001f
+        if (!needsFrame && !state.watermark && !needsCorners) return src
         val out = src.copy(Bitmap.Config.ARGB_8888, true) ?: return src
         val canvas = Canvas(out)
         val w = out.width.toFloat()
@@ -538,7 +539,33 @@ object AdvancedOps {
             FrameStyle.NONE -> Unit
         }
 
-        if (state.watermark) {
+        if (needsCorners) {
+            // rounded corners: erase outside the rounded rect so the PNG keeps transparency
+            val r = (minOf(w, h) * state.cornerRadius).coerceIn(0f, minOf(w, h) / 2f)
+            val path = Path().apply {
+                addRoundRect(0f, 0f, w, h, r, r, Path.Direction.CW)
+            }
+            val mask = Bitmap.createBitmap(out.width, out.height, Bitmap.Config.ARGB_8888)
+            val mc = Canvas(mask)
+            mc.drawColor(Color.BLACK)
+            val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+            mc.drawPath(path, mp)
+            val keep = out.copy(Bitmap.Config.ARGB_8888, true) ?: return out
+            val kc = Canvas(keep)
+            val clear = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
+            kc.drawBitmap(mask, 0f, 0f, clear)
+            return finishWatermark(keep, state)
+        }
+
+        return finishWatermark(out, state)
+    }
+
+    private fun finishWatermark(out: Bitmap, state: EditState): Bitmap {
+        if (!state.watermark) return out
+        val canvas = Canvas(out)
+        val w = out.width.toFloat()
+        val h = out.height.toFloat()
+        run {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.argb(190, 255, 255, 255)
                 textSize = (h * 0.030f).coerceAtLeast(11f)

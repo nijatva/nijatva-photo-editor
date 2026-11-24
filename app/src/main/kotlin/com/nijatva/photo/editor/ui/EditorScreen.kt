@@ -100,7 +100,7 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.math.roundToInt
 
-enum class EditorTab { CROP, ADJUST, DETAIL, CURVES, HSL, FX, LOCAL, MARKUP, FILTERS, EXPORT }
+enum class EditorTab { CROP, RESIZE, ADJUST, DETAIL, CURVES, HSL, FX, LOCAL, MARKUP, FILTERS, EXPORT }
 
 val BRUSH_COLORS = listOf(
     0xFFFF3B30.toInt(),
@@ -152,7 +152,6 @@ fun EditorScreen(
     var splitMode by remember { mutableStateOf(false) }
     var splitX by remember { mutableStateOf(0.5f) }
     var outScale by remember { mutableStateOf(1f) }
-    var maxEdge by remember { mutableStateOf(0) }
     var perspectiveMode by remember { mutableStateOf(false) }
     var localExposure by remember { mutableStateOf(0f) }
     var localSaturation by remember { mutableStateOf(0f) }
@@ -183,11 +182,11 @@ fun EditorScreen(
         }
     }
 
-    LaunchedEffect(rendered, format, quality, outScale, maxEdge) {
+    LaunchedEffect(rendered, format, quality, outScale, state.maxEdgeHint) {
         val bmp = rendered ?: return@LaunchedEffect
         delay(120)
         estimate = withContext(Dispatchers.Default) {
-            Exporter.estimateSize(bmp, format, quality.roundToInt(), outScale, maxEdge)
+            Exporter.estimateSize(bmp, format, quality.roundToInt(), outScale, history.state.maxEdgeHint)
         }
     }
 
@@ -215,7 +214,7 @@ fun EditorScreen(
                 if (full == null) null
                 else {
                     val out = Pipeline.render(full, history.state)
-                    Exporter.save(context, out, format, quality.roundToInt(), stripExif, uri, outScale, maxEdge)
+                    Exporter.save(context, out, format, quality.roundToInt(), stripExif, uri, outScale * history.state.resizeScale, history.state.maxEdgeHint)
                 }
             }
             saving = false
@@ -562,6 +561,7 @@ fun EditorScreen(
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 TabLabel(stringResource(R.string.tab_crop), tab == EditorTab.CROP) { tab = EditorTab.CROP }
+                TabLabel(stringResource(R.string.tab_resize), tab == EditorTab.RESIZE) { tab = EditorTab.RESIZE }
                 TabLabel(stringResource(R.string.tab_adjust), tab == EditorTab.ADJUST) { tab = EditorTab.ADJUST }
                 TabLabel(stringResource(R.string.tab_detail), tab == EditorTab.DETAIL) { tab = EditorTab.DETAIL }
                 TabLabel(stringResource(R.string.tab_curves), tab == EditorTab.CURVES) { tab = EditorTab.CURVES }
@@ -597,6 +597,13 @@ fun EditorScreen(
                         onResetPerspective = {
                             history.apply(state.copy(quad = DEFAULT_QUAD))
                         }
+                    )
+
+                    EditorTab.RESIZE -> ResizePanel(
+                        state = state,
+                        sourceWidth = preview?.width ?: 0,
+                        sourceHeight = preview?.height ?: 0,
+                        onApply = { history.apply(it) }
                     )
 
                     EditorTab.ADJUST -> AdjustPanel(
@@ -721,6 +728,20 @@ fun EditorScreen(
                         onColor = { brushColor = it },
                         onSize = { brushSize = it },
                         onAddText = { textValue = ""; textAt = 0.5f to 0.5f },
+                        onAddSticker = { emoji ->
+                            history.apply(
+                                state.copy(
+                                    layers = state.layers + TextLayer(
+                                        id = System.nanoTime(),
+                                        text = emoji,
+                                        x = 0.44f,
+                                        y = 0.52f,
+                                        size = 0.16f,
+                                        color = 0xFFFFFFFF.toInt()
+                                    )
+                                )
+                            )
+                        },
                         onClear = {
                             if (state.layers.isNotEmpty()) {
                                 history.apply(state.copy(layers = emptyList()))
@@ -759,10 +780,10 @@ fun EditorScreen(
                         stripExif = stripExif,
                         saving = saving,
                         scaleF = outScale,
-                        maxEdge = maxEdge,
+                        maxEdge = state.maxEdgeHint,
                         estimate = estimate,
                         onFormat = { format = it },
-                        onMaxEdge = { maxEdge = it },
+                        onMaxEdge = { history.apply(state.copy(maxEdgeHint = it)) },
                         onQuality = { quality = it },
                         onStrip = { stripExif = it },
                         onScale = { outScale = it },

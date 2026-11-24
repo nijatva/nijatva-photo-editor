@@ -195,6 +195,9 @@ data class EditState(
     val frame: FrameStyle = FrameStyle.NONE,
     val watermark: Boolean = false,
     val watermarkText: String = "Nijatva",
+    val resizeScale: Float = 1f,
+    val maxEdgeHint: Int = 0,
+    val cornerRadius: Float = 0f,
     val layers: List<Layer> = emptyList(),
     val localAdjusts: List<LocalAdjustLayer> = emptyList()
 ) {
