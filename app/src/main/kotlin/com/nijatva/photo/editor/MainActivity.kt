@@ -28,14 +28,32 @@ import com.nijatva.photo.editor.ui.launchPackage
 
 class MainActivity : ComponentActivity() {
 
+    /** The suite's own edit contract, alongside Android's ACTION_EDIT. */
+    companion object {
+        const val ACTION_EDIT_PHOTO = "in.nijatva.action.EDIT_PHOTO"
+    }
+
     private var incoming by mutableStateOf<Uri?>(null)
+    private var editRequest by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         incoming = uriFrom(intent)
+        editRequest = isEditRequest(intent)
         setContent {
             NijatvaTheme {
-                NijatvaApp(initialUri = incoming)
+                NijatvaApp(
+                    initialUri = incoming,
+                    onHandBack = { output ->
+                        if (editRequest) {
+                            setResult(
+                                RESULT_OK,
+                                Intent().setData(output.uri).putExtra(Intent.EXTRA_STREAM, output.uri)
+                            )
+                            finish()
+                        }
+                    }
+                )
             }
         }
     }
@@ -43,6 +61,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         uriFrom(intent)?.let { incoming = it }
+        editRequest = isEditRequest(intent)
+    }
+
+    private fun isEditRequest(intent: Intent?): Boolean {
+        val action = intent?.action ?: return false
+        return action == Intent.ACTION_EDIT || action == ACTION_EDIT_PHOTO
     }
 
     private fun uriFrom(intent: Intent?): Uri? {
@@ -50,7 +74,7 @@ class MainActivity : ComponentActivity() {
         return when (intent.action) {
             Intent.ACTION_SEND ->
                 @Suppress("DEPRECATION") intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-            Intent.ACTION_EDIT, Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_EDIT, Intent.ACTION_VIEW, ACTION_EDIT_PHOTO -> intent.data
             else -> null
         }
     }
@@ -59,7 +83,7 @@ class MainActivity : ComponentActivity() {
 private enum class Screen { HOME, BROWSER, EDITOR, ABOUT }
 
 @Composable
-private fun NijatvaApp(initialUri: Uri?) {
+private fun NijatvaApp(initialUri: Uri?, onHandBack: (com.nijatva.photo.editor.edit.Exporter.Output) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var screen by remember { mutableStateOf(if (initialUri != null) Screen.EDITOR else Screen.HOME) }
     var editUri by remember { mutableStateOf(initialUri) }
@@ -113,7 +137,11 @@ private fun NijatvaApp(initialUri: Uri?) {
             Screen.EDITOR -> {
                 val current = editUri
                 if (current != null) {
-                    EditorScreen(uri = current, onBack = { screen = Screen.HOME })
+                    EditorScreen(
+                        uri = current,
+                        onBack = { screen = Screen.HOME },
+                        onSaved = onHandBack
+                    )
                 } else {
                     LaunchedEffect(Unit) { screen = Screen.HOME }
                 }

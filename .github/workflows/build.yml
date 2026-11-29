@@ -9,6 +9,7 @@ on:
 permissions:
   contents: read
   packages: read      # com.nijatva:signature comes from GitHub Packages
+  actions: read       # the qa job downloads this run's APK artifact
 
 jobs:
   apk:

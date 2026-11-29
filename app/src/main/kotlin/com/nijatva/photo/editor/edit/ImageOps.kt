@@ -181,7 +181,7 @@ object ImageLoader {
 /** Writes the rendered bitmap into the gallery, with optional metadata scrubbing. */
 object Exporter {
 
-    data class Output(val displayPath: String, val file: File?)
+    data class Output(val displayPath: String, val file: File?, val uri: Uri? = null)
 
     fun save(
         context: Context,
@@ -254,7 +254,7 @@ object Exporter {
                 values.clear()
                 values.put(MediaStore.Images.Media.IS_PENDING, 0)
                 resolver.update(target, values, null, null)
-                Output("Pictures/Nijatva/$name", null)
+                Output("Pictures/Nijatva/$name", null, target)
             } catch (t: Throwable) {
                 resolver.delete(target, null, null)
                 null

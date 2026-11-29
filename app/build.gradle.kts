@@ -2,6 +2,9 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    // Fails the build if Play Services, Firebase, Play Core or an ad/analytics SDK
+    // reaches any classpath — the suite's promise, enforced instead of assumed.
+    id("in.nijatva.guard") version "0.1.0"
 }
 
 android {

@@ -112,7 +112,11 @@ val BRUSH_COLORS = listOf(
 )
 
 @Composable
-fun EditorScreen(uri: Uri, onBack: () -> Unit) {
+fun EditorScreen(
+    uri: Uri,
+    onBack: () -> Unit,
+    onSaved: (Exporter.Output) -> Unit = {}
+) {
     val context = LocalContext.current
     val resolver = context.contentResolver
     val scope = rememberCoroutineScope()
@@ -215,6 +219,7 @@ fun EditorScreen(uri: Uri, onBack: () -> Unit) {
                 }
             }
             saving = false
+            if (result != null) onSaved(result)
             message = if (result != null) {
                 context.getString(R.string.saved, result.displayPath)
             } else {
