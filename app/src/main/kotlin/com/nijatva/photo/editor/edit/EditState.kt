@@ -275,10 +275,9 @@ data class EditState(
 
 /** Element-wise blend between two colour matrices; used for filter strength. */
 fun lerpMatrix(from: ColorMatrix, to: ColorMatrix, t: Float): ColorMatrix {
-    val a = FloatArray(20)
-    val b = FloatArray(20)
-    from.getArray(a)
-    to.getArray(b)
+    // ColorMatrix.getArray() takes no arguments and returns a fresh 20-float array
+    val a = from.getArray()
+    val b = to.getArray()
     val k = t.coerceIn(0f, 1f)
     val out = FloatArray(20)
     for (i in 0 until 20) out[i] = a[i] + (b[i] - a[i]) * k
