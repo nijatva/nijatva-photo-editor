@@ -3,15 +3,6 @@ pluginManagement {
         google()
         mavenCentral()
         gradlePluginPortal()
-        // in.nijatva.guard, published by nijatva-guard to GitHub Packages
-        maven {
-            name = "NijatvaGuardPackages"
-            url = uri("https://maven.pkg.github.com/nijatva/nijatva-guard")
-            credentials {
-                username = System.getenv("GITHUB_ACTOR") ?: ""
-                password = System.getenv("GITHUB_TOKEN") ?: ""
-            }
-        }
     }
 }
 dependencyResolutionManagement {

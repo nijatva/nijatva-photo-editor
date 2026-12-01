@@ -2,12 +2,6 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    // Guard: fails the build if Play Services, Firebase, Play Core or an ad/analytics
-    // SDK reaches any classpath. Enable it once nijatva-guard has published 0.1.0 to
-    // its GitHub Packages — until then the plugin cannot be resolved and the build
-    // stops at configuration time:
-    //
-    //     id("in.nijatva.guard") version "0.1.0"
 }
 
 android {
